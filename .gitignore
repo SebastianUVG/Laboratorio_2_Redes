@@ -1,0 +1,5 @@
+/build/
+/build-wsl/
+/.vs/
+*.user
+*.suo
