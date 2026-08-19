@@ -1,0 +1,95 @@
+{
+  "ascii": [
+    {"message": "A", "bits": "01000001"},
+    {"message": "AB", "bits": "0100000101000010"},
+    {"message": "Hola", "bits": "01001000011011110110110001100001"}
+  ],
+  "hamming": [
+    {"data": "1011", "frame": "0110011"},
+    {"message": "A", "bits": "01000001", "frame": "100010010001"}
+  ],
+  "fletcher": [
+    {
+      "algorithm": "F8",
+      "message": "A",
+      "dataBits": 8,
+      "paddingBits": 0,
+      "integrityBits": 16,
+      "frame": "010000010100000101000001"
+    },
+    {
+      "algorithm": "F8",
+      "message": "AB",
+      "dataBits": 16,
+      "paddingBits": 0,
+      "integrityBits": 16,
+      "frame": "01000001010000101100010010000011"
+    },
+    {
+      "algorithm": "F8",
+      "message": "\u0000",
+      "dataBits": 8,
+      "paddingBits": 0,
+      "integrityBits": 16,
+      "frame": "000000000000000000000000"
+    },
+    {
+      "algorithm": "F16",
+      "message": "A",
+      "dataBits": 8,
+      "paddingBits": 8,
+      "integrityBits": 32,
+      "frame": "010000010000000001000001000000000100000100000000"
+    },
+    {
+      "algorithm": "F16",
+      "message": "AB",
+      "dataBits": 16,
+      "paddingBits": 0,
+      "integrityBits": 32,
+      "frame": "010000010100001001000001010000100100000101000010"
+    },
+    {
+      "algorithm": "F16",
+      "message": "ABC",
+      "dataBits": 24,
+      "paddingBits": 8,
+      "integrityBits": 32,
+      "frame": "0100000101000010010000110000000011000101100001001000010001000010"
+    },
+    {
+      "algorithm": "F32",
+      "message": "A",
+      "dataBits": 8,
+      "paddingBits": 24,
+      "integrityBits": 64,
+      "frame": "010000010000000000000000000000000100000100000000000000000000000001000001000000000000000000000000"
+    }
+  ],
+  "protocol": [
+    {
+      "algorithm": "H",
+      "dataBits": 8,
+      "frame": "100010010001",
+      "packet": "H|8|12|100010010001\n"
+    },
+    {
+      "algorithm": "F8",
+      "dataBits": 8,
+      "frame": "010000010100000101000001",
+      "packet": "F8|8|24|010000010100000101000001\n"
+    },
+    {
+      "algorithm": "F16",
+      "dataBits": 8,
+      "frame": "010000010000000001000001000000000100000100000000",
+      "packet": "F16|8|48|010000010000000001000001000000000100000100000000\n"
+    },
+    {
+      "algorithm": "F32",
+      "dataBits": 8,
+      "frame": "010000010000000000000000000000000100000100000000000000000000000001000001000000000000000000000000",
+      "packet": "F32|8|96|010000010000000000000000000000000100000100000000000000000000000001000001000000000000000000000000\n"
+    }
+  ]
+}

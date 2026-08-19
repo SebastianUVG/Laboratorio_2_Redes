@@ -1,83 +1,247 @@
-# Emisor — Laboratorio 2 de CC3067 Redes
+# Laboratorio 2 de CC3067 Redes
 
-Aplicación de consola en C++17 que convierte un mensaje a bits ASCII, añade redundancia Hamming con paridad par, simula ruido independiente por bit y transmite la trama resultante a un receptor externo mediante TCP.
+Emisor en **C++17** y receptor en **Python 3**. El emisor convierte un mensaje a bits ASCII, añade Hamming o Fletcher (8/16/32), simula ruido por bit y lo envía por TCP. El receptor verifica la integridad, corrige un error Hamming cuando es posible y muestra el mensaje o un error.
 
-## Arquitectura
+Los comandos de este README se ejecutan **dentro de Linux**: una distribución nativa o una terminal **WSL**. No uses PowerShell ni CMD para compilar.
 
-```text
-Aplicación → Presentación → Enlace (Hamming) → Ruido → Protocolo → TCP
+## Requisitos
+
+- CMake 3.16 o posterior
+- Compilador C++17 (`g++`)
+- Python 3
+- `matplotlib` solo si vas a generar las gráficas
+
+Comprueba que las herramientas existen:
+
+```bash
+cmake --version
+g++ --version
+python3 --version
 ```
 
-- `application`: entrada, validación y presentación de métricas.
-- `presentation`: codificación de cada byte a ocho bits, de MSB a LSB.
-- `link`: interfaz extensible `LinkAlgorithm` e implementación manual de Hamming.
-- `noise`: inversión probabilística independiente de cada bit con `<random>`; admite semilla fija para pruebas.
-- `protocol`: serialización de texto independiente del lenguaje.
-- `transmission`: cliente TCP IPv4 con envío completo aunque `send()` escriba parcialmente.
+---
 
-Fletcher está reservado como tipo `F`, pero no se ofrece en la interfaz hasta contar con una implementación completa. Puede incorporarse implementando `LinkAlgorithm`, sin modificar presentación, ruido, protocolo ni transporte.
 
-## Compilación y pruebas en WSL
 
-Se requiere CMake 3.16 o posterior y un compilador C++17 instalados dentro de WSL:
+## Linux nativo
+
+
+
+### 1. Instalar dependencias
+
+Ubuntu, Debian o similares:
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake python3 python3-matplotlib
+```
+
+Fedora:
+
+```bash
+sudo dnf install gcc-c++ cmake python3 python3-matplotlib
+```
+
+
+
+### 2. Entrar al repositorio y compilar
+
+```bash
+cd Laboratorio_2_Redes
+cmake -S . -B build
+cmake --build build
+```
+
+El emisor queda en `build/emisor`.
+
+### 3. Probar
+
+Terminal 1 — receptor:
+
+```bash
+python3 receiver/main.py --host 0.0.0.0 --port 5000
+```
+
+Terminal 2 — emisor interactivo:
+
+```bash
+./build/emisor
+```
+
+O sin menú:
+
+```bash
+./build/emisor \
+  --message "Hola" \
+  --algorithm H \
+  --error-probability 0 \
+  --host 127.0.0.1 \
+  --port 5000
+```
+
+`--algorithm` puede ser `H`, `F8`, `F16` o `F32`. El receptor se detiene con `Ctrl+C`.
+
+---
+
+
+
+## WSL
+
+Compila y ejecuta **dentro de WSL**, aunque el código esté en una carpeta de Windows. CMake, `g++` y Python de Windows no sirven para este flujo.
+
+### 1. Abrir una terminal WSL
+
+Desde VS Code o Cursor, usa la extensión WSL y abre una terminal integrada. Debe mostrar un kernel Linux:
+
+```bash
+uname -a
+```
+
+Si abriste WSL a mano y el repo está en Windows:
+
+```bash
+cd /mnt/c/Users/<tu-usuario>/ruta/al/Laboratorio_2_Redes
+```
+
+Confirma que ves `CMakeLists.txt`, `src` y `receiver`:
+
+```bash
+ls
+```
+
+
+
+### 2. Instalar dependencias dentro de WSL
+
+Aunque CMake o Python existan en Windows, hay que instalarlos otra vez en la distro:
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake python3 python3-matplotlib
+```
+
+Fedora en WSL:
+
+```bash
+sudo dnf install gcc-c++ cmake python3 python3-matplotlib
+```
+
+
+
+### 3. Compilar en una carpeta aparte
+
+Usa `build-wsl` para no mezclar binarios Linux con un `build` de Windows:
 
 ```bash
 cmake -S . -B build-wsl
 cmake --build build-wsl
-ctest --test-dir build-wsl --output-on-failure
 ```
 
-## Ejecución
+El emisor queda en `build-wsl/emisor`. No ejecutes un `.exe` generado en Windows.
 
-Primero debe existir un receptor TCP escuchando. En Linux, después de compilar:
+### 4. Probar
+
+Abre **dos** terminales WSL en la misma carpeta del proyecto.
+
+Terminal 1 — receptor:
+
+```bash
+python3 receiver/main.py --host 0.0.0.0 --port 5000
+```
+
+Terminal 2 — emisor:
 
 ```bash
 ./build-wsl/emisor
 ```
 
-El programa solicita mensaje, algoritmo, probabilidad de error, IPv4 y puerto. Muestra localmente los bits antes y después del ruido y estas métricas:
+O:
 
-- `dataBits`: bits ASCII originales.
-- `transmittedBits`: bits de la trama producida por el algoritmo de enlace.
-- `redundancyBits`: `transmittedBits - dataBits`.
-- `bitsChanged`: bits invertidos por el simulador.
-
-Ejemplo de entradas:
-
-```text
-Mensaje: Hola
-Seleccione: 1
-Probabilidad de error [0.0 - 1.0]: 0.01
-IP receptor (IPv4): 127.0.0.1
-Puerto: 5000
+```bash
+./build-wsl/emisor \
+  --message "Hola" \
+  --algorithm H \
+  --error-probability 0 \
+  --host 127.0.0.1 \
+  --port 5000
 ```
 
-## Hamming
+`127.0.0.1` funciona cuando emisor y receptor corren en la misma distro WSL.
 
-Para `m` bits se calcula el menor `r` que cumple `m + r + 1 <= 2^r`. Las posiciones conceptuales comienzan en 1; las potencias de dos contienen paridad y las demás conservan los datos en orden. Se utiliza paridad par y no se agrega paridad global. La salida no se limita a Hamming(7,4).
+Si el receptor está en Windows y el emisor en WSL, prueba primero `127.0.0.1`. Si no conecta:
 
-El emisor no detecta ni corrige los errores introducidos, y no informa sus posiciones al receptor. Esa responsabilidad pertenece al receptor.
-
-## Ruido
-
-Después de Hamming, cada bit —incluidos los de redundancia— se invierte independientemente con probabilidad `p`. `p=0` conserva toda la trama y `p=1` la invierte por completo.
-
-## Protocolo y TCP
-
-El formato exacto es:
-
-```text
-TIPO|LONGITUD|TRAMA\n
+```bash
+ip route show default
 ```
 
-Por ejemplo:
+La IP después de `via` suele ser la del host Windows. El firewall de Windows debe permitir el puerto TCP.
 
-```text
-H|12|010010101001\n
+---
+
+
+
+## Tests
+
+Linux:
+
+```bash
+ctest --test-dir build --output-on-failure
+python3 -m unittest discover receiver/tests -v
+python3 tests/test_e2e.py
 ```
 
-`H` identifica Hamming y `F` queda reservado para Fletcher. `LONGITUD` cuenta exclusivamente los caracteres binarios de `TRAMA`. Se transmite la trama posterior al ruido. El emisor actúa como cliente TCP, abre una conexión, envía todos los bytes y la cierra; el receptor actúa como servidor y delimita paquetes mediante `\n`.
+WSL:
 
-La especificación completa e independiente de C++ está en [PROTOCOL.md](PROTOCOL.md).
+```bash
+ctest --test-dir build-wsl --output-on-failure
+python3 -m unittest discover receiver/tests -v
+EMISOR_PATH=./build-wsl/emisor python3 tests/test_e2e.py
+```
 
-Para instrucciones paso a paso de compilación, pruebas y conexión con un receptor temporal o definitivo, consulta [EJECUCION.md](EJECUCION.md).
+
+
+## Experimentos y gráficas
+
+Con el emisor ya compilado:
+
+```bash
+python3 tools/run_experiments.py --emisor ./build/emisor
+python3 tools/plot_results.py
+```
+
+En WSL, cambia la ruta del binario:
+
+```bash
+python3 tools/run_experiments.py --emisor ./build-wsl/emisor
+python3 tools/plot_results.py
+```
+
+Salida (local; no se sube al repositorio):
+
+```text
+results/experiment_results.csv
+results/plots/
+```
+
+Corrida corta:
+
+```bash
+python3 tools/run_experiments.py --emisor ./build/emisor --quick
+```
+
+
+
+## Errores frecuentes
+
+
+| Síntoma                                           | Qué hacer                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cmake: command not found`                        | Instalar CMake **dentro** de Linux/WSL, no solo en Windows.                                                                                |
+| `./build-wsl/emisor: No such file or directory`   | Compilar primero y estar en la raíz del repo.                                                                                              |
+| `Permission denied` o error de formato ejecutable | Estás lanzando un binario de Windows. Usa `build-wsl` en WSL.                                                                              |
+| `Connection refused`                              | El receptor debe estar escuchando antes, con la misma IP y puerto.                                                                         |
+| `Address already in use`                          | Cambia el puerto en receptor y emisor.                                                                                                     |
+| `Clock skew detected`                             | Típico al compilar desde `/mnt/c` (OneDrive). Si los tests pasan, se puede ignorar. Si no, mueve el repo a `~/` dentro de WSL y recompila. |
+
+
+El formato de los paquetes está en [PROTOCOL.md](PROTOCOL.md).

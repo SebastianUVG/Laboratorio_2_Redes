@@ -1,5 +1,70 @@
+# Compilación (Linux, WSL y CMake in-source)
 /build/
 /build-wsl/
+/out/
+/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+Testing/
+CMakeUserPresets.json
+*.ninja
+.ninja_deps
+.ninja_log
+*.a
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+*.ilk
+emisor
+sender_tests
+
+# Resultados y logs generados (se recrean con tools/)
+/results/
+*.jsonl
+*.log
+
+# Enunciado del curso (no es código del proyecto)
+*.pdf
+
+# IDE, editores y herramientas locales
 /.vs/
+/.vscode/
+/.idea/
+/.cursor/
+.cache/
+.clangd
 *.user
 *.suo
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.orig
+*.tmp

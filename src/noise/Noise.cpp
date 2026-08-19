@@ -30,3 +30,21 @@ NoiseResult Noise::apply(const std::string& frame,
     }
     return result;
 }
+
+NoiseResult Noise::flipAt(const std::string& frame, const std::size_t index) {
+    if (frame.empty()) {
+        throw std::invalid_argument("No se puede aplicar ruido a una trama vacía");
+    }
+    for (const char bit : frame) {
+        if (bit != '0' && bit != '1') {
+            throw std::invalid_argument("La trama sometida a ruido debe ser binaria");
+        }
+    }
+    if (index >= frame.size()) {
+        throw std::invalid_argument("El índice de bit a invertir está fuera de la trama");
+    }
+
+    NoiseResult result{frame, 1};
+    result.frame[index] = result.frame[index] == '0' ? '1' : '0';
+    return result;
+}

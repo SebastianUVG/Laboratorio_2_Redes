@@ -2,5 +2,5 @@
 
 class Application {
 public:
-    int run() const;
+    int run(int argc, char** argv) const;
 };

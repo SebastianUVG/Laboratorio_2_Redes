@@ -1,4 +1,4 @@
-"""Receptor TCP mínimo para probar el emisor; no implementa Hamming."""
+"""Receptor TCP mínimo para inspeccionar el paquete crudo. No es el receptor del laboratorio."""
 
 import socket
 import sys

@@ -79,10 +79,18 @@ std::string Hamming::encode(const std::string& dataBits) const {
     return frame;
 }
 
-char Hamming::type() const noexcept {
-    return 'H';
+const char* Hamming::algorithmId() const noexcept {
+    return "H";
 }
 
 const char* Hamming::name() const noexcept {
     return "Hamming";
+}
+
+std::size_t Hamming::paddingBitCount(std::size_t) const {
+    return 0;
+}
+
+std::size_t Hamming::integrityBitCount(const std::size_t dataBitCount) const {
+    return requiredParityBits(dataBitCount);
 }

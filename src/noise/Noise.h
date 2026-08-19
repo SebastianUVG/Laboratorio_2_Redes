@@ -15,4 +15,5 @@ public:
     static NoiseResult apply(const std::string& frame,
                              double probability,
                              std::optional<std::uint64_t> seed = std::nullopt);
+    static NoiseResult flipAt(const std::string& frame, std::size_t index);
 };
