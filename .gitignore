@@ -31,8 +31,8 @@ sender_tests
 *.jsonl
 *.log
 
-# Enunciado del curso (no es código del proyecto)
-*.pdf
+# Enunciado del curso (el PDF del informe sí debe poder versionarse)
+/CC3067 - Laboratorio 2 - 2026.pdf
 
 # IDE, editores y herramientas locales
 /.vs/

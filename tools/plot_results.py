@@ -170,10 +170,10 @@ def plot_undetected_vs_probability(rows: list[dict], output_dir: Path) -> None:
     style_axes(
         axis,
         "Probabilidad de error por bit",
-        "Tasa de corrupción no detectada",
-        "Errores no detectados vs probabilidad de error",
+        "Tasa de mensajes corruptos aceptados",
+        "Corrupción aceptada vs probabilidad de error",
     )
-    save(fig, output_dir / "undetected_corruption_vs_error_probability.png")
+    save(fig, output_dir / "accepted_corruption_vs_error_probability.png")
 
 
 def main() -> int:

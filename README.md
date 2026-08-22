@@ -245,3 +245,5 @@ python3 tools/run_experiments.py --emisor ./build/emisor --quick
 
 
 El formato de los paquetes está en [PROTOCOL.md](PROTOCOL.md).
+
+La ejecución paso a paso está en [EJECUCION.md](EJECUCION.md). 
